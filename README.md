@@ -102,7 +102,7 @@ Run a build with `npx zshy`:
 $ npx zshy # use --dry-run to try it out without writing/updating files
 
 →  Starting zshy build 🐒
-→  Detected project root: /Users/colinmcd94/Documents/projects/zshy
+→  Detected project root: /Users/me/projects/zshy
 →  Reading package.json from ./package.json
 →  Reading tsconfig from ./tsconfig.json
 →  Cleaning up outDir...
