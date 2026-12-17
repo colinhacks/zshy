@@ -1,10 +1,11 @@
 <p align="center">
+  <img src="https://raw.githubusercontent.com/colinhacks/zshy/main/logo.svg" width="100" height="100" alt="">
+</p>
 
-  <h1 align="center">🐒<br/><code>zshy</code></h1>
-  <p align="center">The no-bundler build tool for TypeScript libraries. Powered by <code>tsc</code>.
-    <br/>
-    by <a href="https://x.com/colinhacks">@colinhacks</a>
-  </p>
+<h1 align="center"><code>zshy</code></h1>
+<p align="center">The no-bundler build tool for TypeScript libraries. Powered by <code>tsc</code>.
+  <br/>
+  by <a href="https://x.com/colinhacks">@colinhacks</a>
 </p>
 <br/>
 
@@ -46,15 +47,15 @@
 
 <br/>
 
-### 1. Install `zshy` as a dev dependency:
+### 1. Install `zshy` and `typescript` as dev dependencies:
 
 ```bash
-npm install --save-dev zshy
-yarn add --dev zshy
-pnpm add --save-dev zshy
+npm install --save-dev zshy typescript
+yarn add --dev zshy typescript
+pnpm add --save-dev zshy typescript
 ```
 
-`zshy` builds with your project's own `typescript`, which must be 7.1 or later. While 7.1 is in beta, install it as `typescript@beta`. `zshy` builds ES modules only, so your package needs `"type": "module"`. To build with TypeScript 5 or 6, or to publish CommonJS, use `zshy@0.8`.
+Builds run through your project's installed `typescript` compiler (7.1 or later). Because `zshy` outputs ES modules only, your package needs `"type": "module"`. For TypeScript 5 or 6, or dual ESM/CommonJS builds, use `zshy@0.8`.
 
 <br/>
 
@@ -85,8 +86,8 @@ Multiple entrypoints:
 +   "exports": {
 +     ".": "./src/index.ts",
 +     "./utils": "./src/utils.ts",
-+     "./plugins/*": "./src/plugins/*",               // wildcard
-+     "./components/**/*": "./src/components/**/*"    // deep wildcard
++     "./plugins/*": "./src/plugins/*",         // wildcard
++     "./components/*": "./src/components/**/*" // deep wildcard
 +   }
 + }
 }
@@ -96,33 +97,10 @@ Multiple entrypoints:
 
 ### 3. Run a build
 
-Run a build with `npx zshy`:
+Run a build with `npx zshy` (pass `--dry-run` to preview without writing files):
 
 ```bash
-$ npx zshy # use --dry-run to try it out without writing/updating files
-
-→  Starting zshy build 🐒
-→  Detected project root: /Users/me/projects/zshy
-→  Reading package.json from ./package.json
-→  Reading tsconfig from ./tsconfig.json
-→  Cleaning up outDir...
-→  Determining entrypoints...
-   ╔════════════╤════════════════╗
-   ║ Subpath    │ Entrypoint     ║
-   ╟────────────┼────────────────╢
-   ║ "my-pkg"   │ ./src/index.ts ║
-   ╚════════════╧════════════════╝
-→  Resolved build paths:
-   ╔══════════╤════════════════╗
-   ║ Location │ Resolved path  ║
-   ╟──────────┼────────────────╢
-   ║ rootDir  │ ./src          ║
-   ║ outDir   │ ./dist         ║
-   ╚══════════╧════════════════╝
-→  Building...
-→  Updating package.json#/exports...
-→  Updating package.json#/bin...
-→  Build complete! ✅
+npx zshy
 ```
 
 > **Add a `"build"` script to your `package.json`**
@@ -211,9 +189,10 @@ Usage: zshy [options]
 
 Options:
   -h, --help                        Show this help message
-  -p, --project <path>              Path to tsconfig (default: ./tsconfig.json)
+  -p, --project <path>              Path to tsconfig.json file
       --verbose                     Enable verbose output
-      --dry-run                     Don't write any files or update package.json
+      --silent                      Suppress all output
+      --dry-run                     Don't write any files, just log what would be done
       --fail-threshold <threshold>  When to exit with non-zero error code
                                       "error" (default)
                                       "warn"
@@ -230,6 +209,7 @@ Multi-entrypoint packages can specify subpaths or wildcard exports in `package.j
 {
   "name": "my-pkg",
   "version": "1.0.0",
+  "type": "module",
 
   "zshy": {
     "exports": {
@@ -242,39 +222,7 @@ Multi-entrypoint packages can specify subpaths or wildcard exports in `package.j
 }
 ```
 
-<details>
-<summary>View typical build output</summary>
-
-When you run a build, you'll see something like this:
-
-```bash
-$ npx zshy
-
-→  Starting zshy build... 🐒
-→  Detected project root: /path/to/my-pkg
-→  Reading package.json from ./package.json
-→  Reading tsconfig from ./tsconfig.json
-→  Determining entrypoints...
-   ╔════════════════════╤═════════════════════════════╗
-   ║ Subpath            │ Entrypoint                  ║
-   ╟────────────────────┼─────────────────────────────╢
-   ║ "my-pkg"           │ ./src/index.ts              ║
-   ║ "my-pkg/utils"     │ ./src/utils.ts              ║
-   ║ "my-pkg/plugins/*" │ ./src/plugins/* (5 matches) ║
-   ╚════════════════════╧═════════════════════════════╝
-→  Resolved build paths:
-   ╔══════════╤════════════════╗
-   ║ Location │ Resolved path  ║
-   ╟──────────┼────────────────╢
-   ║ rootDir  │ ./src          ║
-   ║ outDir   │ ./dist         ║
-   ╚══════════╧════════════════╝
-→  Building...
-→  Updating package.json exports...
-→  Build complete! ✅
-```
-
-And the generated `"exports"` map will look like this:
+Running `zshy` writes this `"exports"` map into `package.json`:
 
 ```diff
 // package.json
@@ -290,14 +238,16 @@ And the generated `"exports"` map will look like this:
 +     "default": "./dist/utils.js"
 +   },
 +   "./plugins/*": {
-+     "types": "./dist/src/plugins/*",
-+     "default": "./dist/src/plugins/*"
++     "types": "./dist/plugins/*",
++     "default": "./dist/plugins/*"
++   },
++   "./components/*": {
++     "types": "./dist/components/*",
++     "default": "./dist/components/*"
 +   }
 + }
 }
 ```
-
-</details>
 
 <br/>
 
@@ -317,20 +267,18 @@ If your package is a CLI, specify your CLI entrypoint in `package.json#/zshy/bin
 }
 ```
 
-The `"bin"` field is automatically written into your `package.json`:
+The `"bin"` field is written into your `package.json` as a string:
 
 ```diff
 {
   // package.json
   "name": "my-cli",
   "version": "1.0.0",
+  "type": "module",
   "zshy": {
-    "exports": "./src/index.ts",
     "bin": "./src/cli.ts"
   },
-+ "bin": {
-+   "my-cli": "./dist/cli.js" // CLI entrypoint
-+ }
++ "bin": "./dist/cli.js"
 }
 ```
 
@@ -361,17 +309,17 @@ This generates a corresponding object `"bin"` field:
   // package.json
   "name": "my-cli",
   "version": "1.0.0",
+  "type": "module",
   "zshy": {
-    "exports": "./src/index.ts",
     "bin": {
       "my-cli": "./src/cli.ts",
       "other": "./src/other.ts"
     }
   },
-  "bin": {
-    "my-cli": "./dist/cli.js",
-    "other": "./dist/other.js"
-  }
++ "bin": {
++   "my-cli": "./dist/cli.js",
++   "other": "./dist/other.js"
++ }
 }
 ```
 
@@ -458,6 +406,7 @@ It reads your `package.json#/zshy` config:
 {
   "name": "my-pkg",
   "version": "1.0.0",
+  "type": "module",
   "zshy": {
     "exports": {
       ".": "./src/index.ts",
@@ -474,18 +423,12 @@ A few important notes about `package.json#/zshy/exports`:
 - All keys should start with `"./"`
 - All values should be relative paths to source files (resolved relative to the `package.json` file)
 
-A few notes on wildcards exports:
+A few notes on wildcard exports:
 
-- The _key_ should always end in `"/*"`
-- The _value_ should correspond to a glob-like path value that ends in either `"/*"` (shallow match) or `"/**/*"` (deep match)
-- Do not include a file extensions! `zshy` matches source files with the following extensions:
-  - `.ts`, `.tsx`, `.cts`, `.mts`
-- A shallow match (`./<dir>/*`) will match both:
-  - `./<dir>/*.{ts,tsx,cts,mts}`
-  - `./<dir>/*/index.{ts,tsx,cts,mts}`.
-- A deep match (`./<dir>/**/*`) will match all files recursively in the specified directory, including subdirectories:
-  - `./<dir>/**/*.{ts,tsx,cts,mts}`
-  - `./<dir>/**/*/index.{ts,tsx,cts,mts}`
+- Export keys must end in `"/*"` and cannot contain `"**"`.
+- Values must end in `"/*"` (shallow match) or `"/**/*"` (deep match), with no file extension (`zshy` matches `.ts`, `.tsx`, `.mts`, and `.cts` files, skipping declarations and tests).
+- Shallow globs (`./<dir>/*`) match immediate files in `./<dir>/*.{ts,tsx,mts,cts}` only, not `index` files inside subdirectories.
+- Deep globs (`./<dir>/**/*`) match files recursively across `./<dir>/**/*.{ts,tsx,mts,cts}`.
 
 **Note** — Since `zshy` computes an exact set of resolved entrypoints, your `"files"`, `"include"`, and `"exclude"` settings in `tsconfig.json` are ignored during the build.
 
@@ -512,16 +455,13 @@ All other options are respected as defined, though `zshy` will also set the foll
 
 ### Which versions of TypeScript does `zshy` support?
 
-TypeScript 7.1 and later. `zshy` builds with the `typescript` your project has installed, through the API of TypeScript's native compiler, and 7.1 is the first release where that API is stable. While 7.1 is in beta, install it as `typescript@beta`.
+TypeScript 7.1 and later, using your project's installed `typescript` package via the stable native compiler API (`typescript/sync`). For TypeScript 5 or 6, or dual ESM/CommonJS builds, use `zshy@0.8` (the last release on the classic [Compiler API](https://github.com/microsoft/TypeScript/wiki/Using-the-Compiler-API)).
 
-To build with TypeScript 5 or 6, use `zshy@0.8`, the last release built on the classic [Compiler API](https://github.com/microsoft/TypeScript/wiki/Using-the-Compiler-API).
+Upgrading from `zshy@0.8`, CommonJS output is gone (see [CommonJS](#commonjs)), and TypeScript 7 can differ from TypeScript 5 or 6 in its emitted JavaScript, declarations, and source maps. Three TypeScript 7 changes commonly surface:
 
-Coming from `zshy@0.8`, the ESM output should be unchanged (CommonJS output is gone: see [CommonJS](#commonjs)). A few declarations come out of TypeScript 7 in a different but equivalent shape, and source maps differ in detail. TypeScript 7 also keeps the defaults TypeScript 6 changed, and `zshy` checks your code with them. Two that commonly surface:
-
-- `types` now defaults to `[]`, so Node.js globals like `console` and `process` need `"types": ["node"]`.
-- Side-effect imports are checked, so `import "./styles.css"` reports TS2882 unless you set `"noUncheckedSideEffectImports": false`. `zshy` still copies the asset.
-
-TypeScript 7 also removes `baseUrl`: spell `paths` targets relative to the tsconfig instead, e.g. `"./src/*"`.
+- The `types` option now defaults to `[]`, so Node.js globals like `console` and `process` need `"types": ["node"]`.
+- Side-effect imports are checked, so `import "./styles.css"` reports TS2882 unless you set `"noUncheckedSideEffectImports": false` (assets are still copied).
+- The `baseUrl` option was removed, so write `paths` targets relative to `tsconfig.json` (for example, `"./src/*"`).
 
 <br/>
 
@@ -607,8 +547,8 @@ Your exports map is automatically written into your `package.json` when you run 
 +     "default": "./dist/utils.js"
 +   },
 +   "./plugins/*": {
-+     "types": "./dist/src/plugins/*",
-+     "default": "./dist/src/plugins/*"
++     "types": "./dist/plugins/*",
++     "default": "./dist/plugins/*"
 +   }
 + }
 }

@@ -1,6 +1,6 @@
 {
   "name": "zshy",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Gold-standard build tool for TypeScript libraries",
   "keywords": [
@@ -41,11 +41,11 @@
     "react": "^19.1.0",
     "semver": "^7.7.2",
     "tsx": "^4.20.3",
-    "typescript": "^7.1.0-beta",
+    "typescript": "^7.1.0",
     "vitest": "^2.1.5"
   },
   "peerDependencies": {
-    "typescript": ">=7.1.0-0"
+    "typescript": ">=7.1.0"
   },
   "dependencies": {
     "arg": "^5.0.2",
