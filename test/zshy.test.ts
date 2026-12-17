@@ -188,6 +188,23 @@ describe("zshy with different tsconfig configurations", () => {
     expect(snapshot).toMatchSnapshot();
   });
 
+  it("points package fields and source maps at the files emitted for .mts and .cts", () => {
+    const cwd = process.cwd() + "/test/explicit-extensions";
+    const result = runZshyWithTsconfig("tsconfig.json", { dryRun: false, cwd });
+    expect(result.exitCode, result.stdout).toBe(0);
+    const pkg = JSON.parse(readFileSync(`${cwd}/package.json`, "utf8"));
+    const root = pkg.exports["."];
+    expect([pkg.main, pkg.module, pkg.bin, pkg.types]).toEqual([root.default, root.default, root.default, root.types]);
+    for (const entry of [root, pkg.exports["./other"]]) {
+      expect(entry.custom).toBe(entry.default);
+      for (const file of [entry.default, entry.types]) {
+        const name = file.split("/").pop();
+        expect(readFileSync(`${cwd}/${file}`, "utf8")).toContain(`//# sourceMappingURL=${name}.map`);
+        expect(JSON.parse(readFileSync(`${cwd}/${file}.map`, "utf8")).file).toBe(name);
+      }
+    }
+  });
+
   it("should report type errors", () => {
     const result = runZshyWithTsconfig("tsconfig.json", {
       dryRun: true,

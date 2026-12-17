@@ -43,6 +43,11 @@ type JsrExportEntry = {
   sourcePath: string;
 };
 
+function outputPath(sourcePath: string, kind: "js" | "declaration"): string {
+  const format = sourcePath.endsWith(".mts") ? "m" : sourcePath.endsWith(".cts") ? "c" : "";
+  return removeExtension(sourcePath) + (kind === "js" ? `.${format}js` : `.d.${format}ts`);
+}
+
 function getWildcardExportKey(exportPath: string, sourcePath: string): string {
   return `${exportPath}\0${sourcePath}`;
 }
@@ -591,15 +596,6 @@ Examples:
     log.prefix = originalPrefix;
   }
 
-  // disallow .mts and .cts files
-  // if (entryPoints.some((ep) => ep.endsWith(".mts") || ep.endsWith(".cts"))) {
-  //   emojiLog(
-  //     "❌",
-  //     "Source files with .mts or .cts extensions are not supported. Please use regular .ts files.",
-  //     "error"
-  //   );
-  //   process.exit(1);
-  // }
   if (entryPoints.length === 0) {
     log.error("❌ No entry points found matching the specified patterns in package.json#/zshy exports or bin");
     process.exit(1);
@@ -902,8 +898,8 @@ Examples:
 
             newExports[finalExportPath] = exportObj;
           } else if (isSourceFile(sourcePath)) {
-            const jsPath = removeExtension(relJsPath) + ".js";
-            const dtsPath = removeExtension(relDtsPath) + ".d.ts";
+            const jsPath = outputPath(relJsPath, "js");
+            const dtsPath = outputPath(relDtsPath, "declaration");
 
             // Build exports object with proper condition ordering
             const exportObj: Record<string, string> = {};
@@ -992,8 +988,7 @@ Examples:
           const absJsPath = path.resolve(outDir, relSourcePath);
           const relJsPath = "./" + relativePosix(pkgJsonDir, absJsPath);
 
-          const binPath = removeExtension(relJsPath) + ".js";
-          newBin[binName] = binPath;
+          newBin[binName] = outputPath(relJsPath, "js");
         }
       }
 
