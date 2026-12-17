@@ -1,10 +1,11 @@
 <p align="center">
+  <img src="https://raw.githubusercontent.com/colinhacks/zshy/main/logo.svg" width="100" height="100" alt="">
+</p>
 
-  <h1 align="center">🐒<br/><code>zshy</code></h1>
-  <p align="center">The no-bundler build tool for TypeScript libraries. Powered by <code>tsc</code>.
-    <br/>
-    by <a href="https://x.com/colinhacks">@colinhacks</a>
-  </p>
+<h1 align="center"><code>zshy</code></h1>
+<p align="center">The no-bundler build tool for TypeScript libraries. Powered by <code>tsc</code>.
+  <br/>
+  by <a href="https://x.com/colinhacks">@colinhacks</a>
 </p>
 <br/>
 
