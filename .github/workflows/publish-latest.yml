@@ -353,6 +353,7 @@ jobs:
         with:
           node-version: 24
           registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
 
       - name: Install an npm CLI that can stage
         # `npm stage publish` landed in npm 11.15; the npm bundled with Node 24 lags it.
@@ -555,6 +556,8 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 24
+          # This job uses npm only. Auto-detection would try to run pnpm from package.json.
+          package-manager-cache: false
 
       # Readable is not installable: the install's metadata can lag the read await-approval made,
       # so it retries for five minutes; a broken version fails every attempt.
