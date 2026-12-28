@@ -296,7 +296,7 @@ Examples:
           }
           if (value !== "esm" && value !== "src") {
             log.error(
-              `❌ Invalid condition value "${value}" for "${condition}" in package.json#/${CONFIG_KEY}/conditions. Valid values are "esm", "src", or null`
+              `❌ Invalid condition value "${value}" for "${condition}" in package.json#/${CONFIG_KEY}/conditions. Valid values are "esm" or "src"`
             );
             process.exit(1);
           }
